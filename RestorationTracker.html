@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>1961 Beetle — Restoration Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#E8E2D0;
+    --paper-dark:#DCD3B8;
+    --ink:#2B2B26;
+    --ink-soft:#63594A;
+    --teal:#3E8B7E;
+    --teal-dark:#2C6459;
+    --rust:#B5502D;
+    --chrome:#8F8A79;
+    --line:rgba(43,43,38,0.16);
+    --card:#F1ECDD;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  h1{
+    font-family:'Archivo',sans-serif;
+    font-weight:800;
+    font-size:clamp(28px,5vw,42px);
+    letter-spacing:-.01em;
+    margin:2px 0 0;
+    text-transform:uppercase;
+  }
+  .sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+
+  /* header layout */
+  header{
+    display:flex;
+    gap:28px;
+    align-items:center;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:22px;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+  }
+  .gauge-box{flex:0 0 auto;}
+  .gauge-label{
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--ink-soft);
+    margin-top:-6px;
+  }
+  .gauge-pct{
+    font-family:'Archivo',sans-serif;
+    font-weight:800;
+    font-size:30px;
+    text-anchor:middle;
+  }
+  .head-text{flex:1 1 260px;min-width:220px;}
+
+  /* budget strip */
+  .budget-strip{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:16px 18px;
+    margin-bottom:28px;
+  }
+  .budget-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .budget-figs{font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  .budget-figs b{font-size:16px;}
+  .fuel-track{
+    height:14px;
+    background:var(--paper-dark);
+    border:1px solid var(--ink);
+    border-radius:2px;
+    overflow:hidden;
+    position:relative;
+  }
+  .fuel-fill{
+    height:100%;
+    background:var(--teal);
+    transition:width .3s ease;
+  }
+  .fuel-fill.over{background:var(--rust);}
+  .budget-edit{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    margin-top:12px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+  }
+  .budget-edit input{
+    width:110px;
+    font-family:'IBM Plex Mono',monospace;
+    padding:6px 8px;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    border-radius:2px;
+  }
+
+  /* category bins */
+  .bin{
+    border:1px solid var(--ink);
+    border-radius:4px;
+    margin-bottom:14px;
+    background:var(--card);
+    overflow:hidden;
+  }
+  .bin-head{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:12px 16px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .bin-code{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:12px;
+    letter-spacing:.08em;
+    background:var(--ink);
+    color:var(--paper);
+    padding:4px 8px;
+    border-radius:3px;
+    flex:0 0 auto;
+  }
+  .bin-name{
+    font-family:'Archivo',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    text-transform:uppercase;
+    letter-spacing:.01em;
+    flex:1;
+  }
+  .bin-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    flex:0 0 auto;
+  }
+  .bin-chevron{
+    transition:transform .2s ease;
+    flex:0 0 auto;
+    color:var(--ink-soft);
+  }
+  .bin.open .bin-chevron{transform:rotate(180deg);}
+  .bin-bar{height:4px;background:var(--paper-dark);}
+  .bin-bar-fill{height:100%;background:var(--teal);}
+  .bin-body{
+    display:none;
+    padding:4px 16px 16px;
+    border-top:1px solid var(--line);
+  }
+  .bin.open .bin-body{display:block;}
+
+  .task{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 2px;
+    border-bottom:1px solid var(--line);
+  }
+  .task:last-of-type{border-bottom:none;}
+  .task input[type=checkbox]{
+    width:17px;height:17px;
+    accent-color:var(--teal);
+    flex:0 0 auto;
+    cursor:pointer;
+  }
+  .task-name{
+    flex:1;
+    font-size:14px;
+  }
+  .task.done .task-name{
+    text-decoration:line-through;
+    color:var(--ink-soft);
+  }
+  .task-cost{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    flex:0 0 auto;
+    min-width:64px;
+    text-align:right;
+  }
+  .task-del{
+    flex:0 0 auto;
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    cursor:pointer;
+    font-size:15px;
+    padding:2px 4px;
+    line-height:1;
+  }
+  .task-del:hover{color:var(--rust);}
+
+  .add-row{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+    flex-wrap:wrap;
+  }
+  .add-row input{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:8px 10px;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    border-radius:2px;
+  }
+  .add-row input[name=name]{flex:1;min-width:140px;}
+  .add-row input[name=cost]{width:90px;font-family:'IBM Plex Mono',monospace;}
+  .add-row button{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:8px 14px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .add-row button:hover{background:var(--teal-dark);}
+
+  .empty{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    padding:10px 2px;
+  }
+
+  .new-bin{
+    display:flex;
+    gap:8px;
+    margin-top:22px;
+    align-items:center;
+  }
+  .new-bin input{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:9px 12px;
+    border:1px dashed var(--ink-soft);
+    background:transparent;
+    border-radius:2px;
+    flex:1;
+  }
+  .new-bin button{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    background:transparent;
+    border:1px solid var(--ink);
+    padding:9px 14px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .new-bin button:hover{background:var(--ink);color:var(--paper);}
+
+  .status{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:center;
+    margin-top:30px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="gauge-box">
+      <svg id="gauge" width="150" height="90" viewBox="0 0 300 170">
+        <path d="M 30 150 A 120 120 0 0 1 270 150" fill="none" stroke="var(--paper-dark)" stroke-width="16" stroke-linecap="round"/>
+        <path id="gaugeFill" d="M 30 150 A 120 120 0 0 1 270 150" fill="none" stroke="var(--teal)" stroke-width="16" stroke-linecap="round"/>
+        <text id="gaugeText" class="gauge-pct" x="150" y="140" fill="var(--ink)">0%</text>
+      </svg>
+      <div class="gauge-label">OVERALL PROGRESS</div>
+    </div>
+    <div class="head-text">
+      <div class="eyebrow">Restoration Build Sheet</div>
+      <h1>1961 Volkswagen Beetle</h1>
+      <div class="sub" id="taskSummary">0 of 0 tasks complete</div>
+    </div>
+  </header>
+
+  <div class="budget-strip">
+    <div class="budget-row">
+      <div class="eyebrow">Budget</div>
+      <div class="budget-figs"><b id="spentFig">$0</b> spent of <b id="budgetFig">$0</b> · <span id="remainFig">$0 remaining</span></div>
+    </div>
+    <div class="fuel-track"><div class="fuel-fill" id="fuelFill" style="width:0%"></div></div>
+    <div class="budget-edit">
+      <span>Set total budget:</span>
+      <input type="number" id="budgetInput" placeholder="e.g. 12000" min="0">
+      <button id="saveBudget" style="font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;background:var(--ink);color:var(--paper);border:none;padding:6px 12px;border-radius:2px;cursor:pointer;">Save</button>
+    </div>
+  </div>
+
+  <div id="bins"></div>
+
+  <div class="new-bin">
+    <input type="text" id="newBinName" placeholder="Add a category (e.g. Suspension, Wiring, Upholstery)">
+    <button id="addBinBtn">+ Add category</button>
+  </div>
+
+  <div class="status" id="saveStatus">Loaded.</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'beetle_restoration_v1';
+const DEFAULT_CATEGORIES = [
+  {code:'ENG', name:'Engine'},
+  {code:'TRN', name:'Transmission'},
+  {code:'BDY', name:'Body & Paint'},
+  {code:'INT', name:'Interior'},
+  {code:'ELE', name:'Electrical'},
+  {code:'BRK', name:'Brakes & Suspension'},
+  {code:'GLS', name:'Glass, Chrome & Trim'},
+];
+
+let state = {
+  budget: 0,
+  categories: DEFAULT_CATEGORIES.map(c => ({...c})),
+  tasks: [] // {id, catCode, name, cost, done}
+};
+let openBins = new Set();
+
+function codeFor(name){
+  let base = name.replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,3) || 'GEN';
+  let code = base, n = 1;
+  while(state.categories.some(c=>c.code===code)){
+    code = base.slice(0,2) + n; n++;
+  }
+  return code;
+}
+
+function fmt(n){
+  return '$' + Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+}
+
+async function load(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      state = Object.assign(state, parsed);
+      if(!state.categories || !state.categories.length) state.categories = DEFAULT_CATEGORIES.map(c=>({...c}));
+    }
+    document.getElementById('saveStatus').textContent = 'Loaded your saved progress.';
+  }catch(e){
+    document.getElementById('saveStatus').textContent = 'Starting a new build sheet.';
+  }
+  if(state.categories.length) openBins.add(state.categories[0].code);
+  render();
+}
+
+async function save(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    document.getElementById('saveStatus').textContent = 'Saved · ' + new Date().toLocaleTimeString();
+  }catch(e){
+    document.getElementById('saveStatus').textContent = 'Save failed — changes kept only in this session.';
+  }
+}
+
+function render(){
+  // overall progress
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t=>t.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('taskSummary').textContent = `${done} of ${total} tasks complete`;
+
+  const gaugeLen = Math.PI * 120; // arc length
+  const fillEl = document.getElementById('gaugeFill');
+  fillEl.setAttribute('stroke-dasharray', gaugeLen);
+  fillEl.setAttribute('stroke-dashoffset', gaugeLen * (1 - pct/100));
+  document.getElementById('gaugeText').textContent = pct + '%';
+
+  // budget
+  const spent = state.tasks.reduce((s,t)=>s+(Number(t.cost)||0),0);
+  const budget = Number(state.budget)||0;
+  const remain = budget - spent;
+  document.getElementById('spentFig').textContent = fmt(spent);
+  document.getElementById('budgetFig').textContent = fmt(budget);
+  document.getElementById('remainFig').textContent = (remain<0 ? 'over by ' + fmt(-remain) : fmt(remain) + ' remaining');
+  const fuelPct = budget>0 ? Math.min(100, spent/budget*100) : (spent>0?100:0);
+  const fuelEl = document.getElementById('fuelFill');
+  fuelEl.style.width = fuelPct + '%';
+  fuelEl.classList.toggle('over', budget>0 && spent>budget);
+  document.getElementById('budgetInput').value = state.budget || '';
+
+  // bins
+  const binsEl = document.getElementById('bins');
+  binsEl.innerHTML = '';
+  state.categories.forEach(cat=>{
+    const catTasks = state.tasks.filter(t=>t.catCode===cat.code);
+    const catDone = catTasks.filter(t=>t.done).length;
+    const catPct = catTasks.length ? Math.round(catDone/catTasks.length*100) : 0;
+    const isOpen = openBins.has(cat.code);
+
+    const bin = document.createElement('div');
+    bin.className = 'bin' + (isOpen?' open':'');
+
+    bin.innerHTML = `
+      <div class="bin-head" data-code="${cat.code}">
+        <span class="bin-code">${cat.code}</span>
+        <span class="bin-name">${cat.name}</span>
+        <span class="bin-meta">${catDone}/${catTasks.length} · ${fmt(catTasks.reduce((s,t)=>s+(Number(t.cost)||0),0))}</span>
+        <span class="bin-chevron">?</span>
+      </div>
+      <div class="bin-bar"><div class="bin-bar-fill" style="width:${catPct}%"></div></div>
+      <div class="bin-body">
+        ${catTasks.length ? catTasks.map(t=>`
+          <div class="task ${t.done?'done':''}" data-id="${t.id}">
+            <input type="checkbox" ${t.done?'checked':''} data-action="toggle" data-id="${t.id}">
+            <span class="task-name">${escapeHtml(t.name)}</span>
+            <span class="task-cost">${t.cost?fmt(t.cost):''}</span>
+            <button class="task-del" data-action="del" data-id="${t.id}" title="Remove task">?</button>
+          </div>
+        `).join('') : '<div class="empty">No tasks yet — add one below.</div>'}
+        <div class="add-row">
+          <input type="text" name="name" placeholder="Task (e.g. Rebuild carburetor)">
+          <input type="number" name="cost" placeholder="Cost $" min="0">
+          <button data-action="add" data-code="${cat.code}">+ Add task</button>
+        </div>
+      </div>
+    `;
+    binsEl.appendChild(bin);
+  });
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.getElementById('bins').addEventListener('click', async (e)=>{
+  const head = e.target.closest('.bin-head');
+  if(head && !e.target.closest('[data-action]')){
+    const code = head.dataset.code;
+    if(openBins.has(code)) openBins.delete(code); else openBins.add(code);
+    render();
+    return;
+  }
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
+  const action = btn.dataset.action;
+
+  if(action==='toggle'){
+    const id = btn.dataset.id;
+    const t = state.tasks.find(t=>t.id===id);
+    if(t){ t.done = !t.done; render(); await save(); }
+  }
+  if(action==='del'){
+    const id = btn.dataset.id;
+    state.tasks = state.tasks.filter(t=>t.id!==id);
+    render(); await save();
+  }
+  if(action==='add'){
+    const code = btn.dataset.code;
+    const row = btn.closest('.add-row');
+    const name = row.querySelector('[name=name]').value.trim();
+    const cost = row.querySelector('[name=cost]').value;
+    if(!name) return;
+    state.tasks.push({id: 't'+Date.now()+Math.random().toString(36).slice(2,6), catCode:code, name, cost: cost?Number(cost):0, done:false});
+    openBins.add(code);
+    render(); await save();
+  }
+});
+
+document.getElementById('addBinBtn').addEventListener('click', async ()=>{
+  const input = document.getElementById('newBinName');
+  const name = input.value.trim();
+  if(!name) return;
+  const code = codeFor(name);
+  state.categories.push({code, name});
+  openBins.add(code);
+  input.value = '';
+  render(); await save();
+});
+
+document.getElementById('saveBudget').addEventListener('click', async ()=>{
+  const val = document.getElementById('budgetInput').value;
+  state.budget = val ? Number(val) : 0;
+  render(); await save();
+});
+
+load();
+</script>
+</body>
+</html>
